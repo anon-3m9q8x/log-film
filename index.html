@@ -404,6 +404,17 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
   .reel{grid-template-columns:1fr}.reel .lst span{flex-basis:auto;margin-left:auto}
   .fx-t{width:80vw}
 }
+/* ---- 再鑑賞 ---- */
+.stamp{display:inline-flex;align-items:center;padding:1px 9px;border:2.5px double #2f62a3;border-radius:6px;color:#264f86;background:#eaf0f4;font:900 13px/1.5 var(--body);letter-spacing:.08em;white-space:nowrap}
+.tk{position:relative}
+.tk>.stamp{position:absolute;top:11px;right:20px;rotate:-5deg}
+.row .stamp{margin-left:8px;font-size:12px;vertical-align:2px}
+.seat .re{position:absolute;left:-7px;bottom:-11px;z-index:2;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#2f62a3;color:#fff;border:2.5px solid var(--cream);font-size:13px;font-weight:900;line-height:1}
+.seat.again{box-shadow:inset 0 0 0 3px #fff6e2,0 7px 9px #14050d77}
+.legend .re-i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#2f62a3;color:#fff;border:1.5px solid var(--cream);font-size:10px;font-style:normal;font-weight:900}
+.fx-t .tk>.stamp{top:auto;bottom:20px;right:24px;font-size:20px;animation:stamp .4s cubic-bezier(.3,1.5,.5,1) .55s both}
+@keyframes stamp{from{opacity:0;scale:2.6}}
+@media(max-width:640px){.seat .re{width:23px;height:23px;left:-5px;bottom:-10px;font-size:11px}.tk>.stamp{right:14px;top:8px;font-size:12px}.fx-t .tk>.stamp{top:auto;bottom:14px;right:14px;font-size:15px}.seat.again .d{text-align:right;padding-right:9px}}
 /* ---- lobby door (PC) ---- */
 .prop.r{aspect-ratio:270/220}.prop.r>svg{display:block;width:100%;height:100%}
 .door{position:absolute;left:5.185%;top:5%;width:52.6%;height:92.3%;border-radius:4px}
@@ -517,7 +528,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
       </div>
       <div class="board-head">
         <h2 class="vh">年間100本シート</h2>
-        <div class="legend"><span><i style="background:#b93424"></i>★4.5以上</span><span><i style="background:#e5ae3c"></i>★3.5〜4.0</span><span><i style="background:#256f69"></i>★3.0以下</span><span><i style="background:#7a4a5e"></i>空席</span></div>
+        <div class="legend"><span><i style="background:#b93424"></i>★4.5以上</span><span><i style="background:#e5ae3c"></i>★3.5〜4.0</span><span><i style="background:#256f69"></i>★3.0以下</span><span><i style="background:#7a4a5e"></i>空席</span><span><i class="re-i">再</i>再鑑賞</span></div>
       </div>
       <div id="grid100Container" class="seats"></div>
       <div id="overflowMoviesBanner" class="over hidden"></div>
@@ -591,7 +602,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         <div><label class="l" for="formGenre">ジャンル</label><select id="formGenre" class="field"></select></div>
         <div><label class="l" for="formMedium">鑑賞方法</label><select id="formMedium" class="field"></select></div>
         <div><label class="l" for="formFormat">上映方式</label><select id="formFormat" class="field"></select></div>
-        <div><label class="l" for="formPrice">鑑賞料金（円）</label><input id="formPrice" class="field" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 2000"></div>
+        <div><label class="l" for="formPrice">鑑賞料金（円）</label><input id="formPrice" class="field" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 2200"></div>
         <div class="w"><label class="l" for="formDirector">監督（任意）</label><input id="formDirector" class="field" type="text" placeholder="監督名"></div>
         <div class="w"><label class="l" for="formMemo">メモ・感想</label><textarea id="formMemo" class="field" rows="3" placeholder="印象に残った点など"></textarea></div>
         <div class="w" style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="formFavorite" type="checkbox">お気に入り</label><label class="check"><input id="formRewatch" type="checkbox">再鑑賞</label></div>
@@ -1065,15 +1076,16 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             const rating = Number(movie.rating || 0);
             const priceTip = hasPrice(movie) ? ` / ${formatYen(movie.price)}` : '';
             const fmtTip = movie.format ? ` / ${movie.format}` : '';
-            btn.className = `seat ${seatClass(rating)}`;
+            btn.className = `seat ${seatClass(rating)}${movie.rewatch ? ' again' : ''}`;
             btn.dataset.action = 'edit-movie';
             btn.dataset.id = movie.id;
-            btn.title = `${String(num).padStart(2, '0')} ${movie.title} (${movie.date} / ★${rating.toFixed(1)}${fmtTip}${priceTip})`;
+            btn.title = `${String(num).padStart(2, '0')} ${movie.title} (${movie.date} / ★${rating.toFixed(1)}${fmtTip}${priceTip}${movie.rewatch ? ' / 再鑑賞' : ''})`;
             btn.setAttribute('aria-label', btn.title + (movie.favorite ? ' お気に入り' : '') + ' を編集');
             btn.innerHTML = `
               <span class="n"><span>${String(num).padStart(2, '0')}</span><span>${movie.favorite ? '<span class="h">♥ </span>' : ''}★${rating.toFixed(1)}</span></span>
               <span class="t">${escapeHtml(movie.title)}</span>
               <span class="d">${movie.date.slice(5).replace('-', '/')}</span>
+              ${movie.rewatch ? '<span class="re">再</span>' : ''}
             `;
           } else {
             const isNext = i === yearMovies.length;
@@ -1178,9 +1190,9 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             <div class="row">
               <span class="no">${String(m.seqNum).padStart(2, '0')}</span>
               <div>
-                <h3>${escapeHtml(m.title)}</h3>
+                <h3>${escapeHtml(m.title)}${m.rewatch ? '<span class="stamp">再鑑賞</span>' : ''}</h3>
                 <div class="meta">${[
-                  m.date, m.rewatch ? '再鑑賞' : '', escapeHtml(m.genre), escapeHtml(m.medium),
+                  m.date, escapeHtml(m.genre), escapeHtml(m.medium),
                   showFormat(m) ? escapeHtml(m.format) : '', hasPrice(m) ? formatYen(m.price) : '',
                   m.director ? `監督: ${escapeHtml(m.director)}` : ''
                 ].filter(Boolean).join(' / ')}</div>
@@ -1206,7 +1218,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             return `${head}
             <article class="ticket ${seatClass(Number(m.rating))}">
               <div class="tk">
-                <div class="meta">${m.date}${m.rewatch ? ' ・ 再鑑賞' : ''}</div>
+                <div class="meta">${m.date}</div>${m.rewatch ? '<span class="stamp">再鑑賞</span>' : ''}
                 <h3>${escapeHtml(m.title)}</h3>
                 <div class="chips">
                   <span>${escapeHtml(m.genre)}</span><span>${escapeHtml(m.medium)}</span>
@@ -1593,7 +1605,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         fx.innerHTML = `
           <div class="fx-bg"></div><div class="fx-t">
             ${isMile ? `<div class="fx-mile">${count}本 達成</div>` : ''}
-            <div class="tk"><div class="meta">${movie.date} / ${escapeHtml(movie.medium)}</div><h2>${escapeHtml(movie.title)}</h2><div class="meta">${escapeHtml(movie.genre)} ・ ★${Number(movie.rating).toFixed(1)}</div></div>
+            <div class="tk">${movie.rewatch ? '<span class="stamp">再鑑賞</span>' : ''}<div class="meta">${movie.date} / ${escapeHtml(movie.medium)}</div><h2>${escapeHtml(movie.title)}</h2><div class="meta">${escapeHtml(movie.genre)} ・ ★${Number(movie.rating).toFixed(1)}</div></div>
             <div class="stub ${seatClass(Number(movie.rating))}"><strong>${count}</strong><span>本目</span></div>
           </div>`;
         document.body.appendChild(fx);
@@ -1719,7 +1731,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
           const initMedium = MEDIUMS[0];
           document.getElementById('formMedium').value = initMedium;
           document.getElementById('formFormat').value = initMedium === '映画館' ? '通常（2D）' : '自宅・配信（指定なし）';
-          document.getElementById('formPrice').value = initMedium === '映画館' ? '2000' : '0';
+          document.getElementById('formPrice').value = initMedium === '映画館' ? '2200' : '0';
           document.getElementById('formMemo').value = '';
           delBtn.classList.add('hidden');
         }
@@ -1857,8 +1869,8 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
           const isTheater = e.target.value === '映画館';
           document.getElementById('formFormat').value = isTheater ? '通常（2D）' : '自宅・配信（指定なし）';
           const priceInput = document.getElementById('formPrice');
-          if (priceInput.value === '' || priceInput.value === '0' || priceInput.value === '2000') {
-            priceInput.value = isTheater ? '2000' : '0';
+          if (priceInput.value === '' || priceInput.value === '0' || priceInput.value === '2200') {
+            priceInput.value = isTheater ? '2200' : '0';
           }
         });
 
