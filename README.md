@@ -9,7 +9,7 @@
 
 ## 公開
 
-```bash
-mkdir -p dist && cp index.html dist/
-npx wrangler pages deploy dist --project-name log-film-app --branch main
-```
+Cloudflare Pages（プロジェクト名 `log-film-app`）とGitHubを連携済み。`main` にプッシュすると自動で公開されます。
+
+- ビルドコマンド: `mkdir -p dist && cp index.html dist/`
+- 出力ディレクトリ: `dist`
