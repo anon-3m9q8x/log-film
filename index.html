@@ -409,6 +409,25 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
   .reel{grid-template-columns:1fr}.reel .lst span{flex-basis:auto;margin-left:auto}
   .fx-t{width:80vw}
 }
+/* ---- 端末間の共有 ---- */
+#dataMenuBtn{position:relative}
+#dataMenuBtn.alert::after{content:"";position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid var(--cream)}
+.menu .st-tag{margin-left:auto;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:9px;background:var(--sand)}
+.menu .st-tag.on{background:var(--teal);color:#fff}
+.menu .st-tag.err{background:var(--red);color:#fff}
+.sync{padding:20px 24px 24px;display:grid;gap:16px;font-size:14.5px}
+.sync h3{font-family:var(--body);font-weight:900;font-size:16px}
+.sync .box{display:grid;gap:10px;padding:16px;border-radius:12px;background:#f6e7c4}
+.sync .note{font-size:13px;color:var(--ink2)}
+.sync .line{display:flex;gap:10px;flex-wrap:wrap}
+.sync .line .field{flex:1;min-width:0}
+.codebox{font:700 19px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;background:#fff;border:1.5px solid #bfa67a;border-radius:9px;padding:8px 10px;text-align:center;user-select:all;overflow-wrap:anywhere}
+.sync-st{display:flex;align-items:center;gap:10px;font-weight:700}
+.sync-st i{width:12px;height:12px;border-radius:50%;background:var(--teal);flex:none}
+.sync-st.err i{background:var(--red)}.sync-st.wait i{background:var(--mustard)}
+.qr{background:#fff;border-radius:9px;padding:10px;width:164px;margin:auto}.qr svg{display:block;width:100%;height:auto}
+.sync details summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:640px){.sync{padding:16px}.codebox{font-size:16px}#syncJoinForm .line{flex-direction:column}#syncJoinForm .field{flex:none}}
 /* ---- 再鑑賞 ---- */
 .stamp{display:inline-flex;align-items:center;padding:1px 9px;border:2.5px double #2f62a3;border-radius:6px;color:#264f86;background:#eaf0f4;font:900 13px/1.5 var(--body);letter-spacing:.08em;white-space:nowrap}
 .tk{position:relative}
@@ -456,6 +475,8 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         <div class="menuwrap">
           <button id="dataMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" class="btn btn-plain"><i data-lucide="database"></i><span class="sm-hide">データ</span></button>
           <div id="dataMenuDropdown" class="menu hidden">
+            <button id="syncMenuBtn" type="button"><i data-lucide="cloud"></i>端末間で共有<span id="syncTag" class="st-tag"></span></button>
+            <hr id="syncMenuHr">
             <button id="refreshDataBtn" type="button"><i data-lucide="refresh-cw"></i>再読み込み</button>
             <button id="loadSampleMenuBtn" type="button"><i data-lucide="sparkles"></i>サンプルデータを読み込む</button>
             <hr>
@@ -616,6 +637,27 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
     </div>
   </div>
 
+  <div id="syncModal" class="veil hidden">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="dlg-h"><h2 id="syncModalTitle">端末間で共有</h2><button id="closeSyncBtn" type="button" aria-label="閉じる"><i data-lucide="x"></i></button></div>
+      <div id="syncOff" class="sync">
+        <p>パソコンとスマホなど、自分の端末で同じ記録を使えます。記録はインターネット上にも保存されます。</p>
+        <div class="box"><h3>この端末から始める</h3><p class="note">今ある記録を保存し、同期コードを作ります。</p><button id="syncStartBtn" type="button" class="btn btn-red">共有を始める</button></div>
+        <form id="syncJoinForm" class="box"><h3>ほかの端末のコードでつなぐ</h3><p class="note">この端末の記録と、共有中の記録を合わせます。</p>
+          <div class="line"><input id="syncCodeInput" class="field" type="text" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="同期コード" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"><button type="submit" class="btn btn-red">つなぐ</button></div></form>
+      </div>
+      <div id="syncOn" class="sync hidden">
+        <div id="syncStatus" class="sync-st" role="status"><i></i><span></span></div>
+        <div class="box"><h3>ほかの端末をつなぐ</h3><p class="note">スマホのカメラで読み取るか、コードを「端末間で共有」に入力します。</p>
+          <div id="syncQr" class="qr hidden"></div><div id="syncCode" class="codebox"></div>
+          <div class="line"><button id="syncCopyCodeBtn" type="button" class="btn btn-plain" style="flex:1"><i data-lucide="copy"></i>コード</button><button id="syncCopyLinkBtn" type="button" class="btn btn-plain" style="flex:1"><i data-lucide="link"></i>リンク</button></div>
+          <p class="note">コードを知っている人は記録を見たり変えたりできます。人に見せないでください。</p></div>
+        <div class="line"><button id="syncNowBtn" type="button" class="btn btn-red" style="flex:1"><i data-lucide="refresh-cw"></i>今すぐ同期</button><button id="syncLeaveBtn" type="button" class="btn btn-plain" style="flex:1">この端末だけ外す</button></div>
+        <details><summary>共有データの削除</summary><p class="note" style="margin:6px 0 10px">インターネット上の記録を消し、全端末の共有を終えます。各端末の中の記録は残ります。</p><button id="syncDeleteBtn" type="button" class="btn btn-warn">共有データを削除</button></details>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="veil hidden" style="z-index:55">
     <div class="dlg small" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
       <h3 id="confirmModalTitle">確認</h3><p id="confirmModalMessage"></p>
@@ -748,6 +790,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
       }
 
       function saveLocalPreview() {
+        Sync.noteChanges();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             selectedYear: state.selectedYear,
@@ -769,10 +812,401 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         } catch (e) {}
       }
 
+      // 端末間の共有。記録ごとに更新時刻を持ち、同じ記録は新しい変更を残す
+      const Sync = (() => {
+        const KEY = `${STORAGE_KEY}_sync`;
+        const API = '/api/sync';
+        const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 見間違えやすい I L O U を除く
+        const $ = id => document.getElementById(id);
+        let known = new Map(); // 最後に保存した内容。差分から変更を見つける
+        let busy = null;
+        let timer = 0;
+        let status = 'ok';
+        let lastAt = 0;
+
+        // 別タブと共有するため、毎回 localStorage から読む
+        const readMeta = () => {
+          try {
+            const m = JSON.parse(localStorage.getItem(KEY));
+            return m && m.code ? m : null;
+          } catch (e) {
+            return null;
+          }
+        };
+        const writeMeta = m => m ? localStorage.setItem(KEY, JSON.stringify(m)) : localStorage.removeItem(KEY);
+        const linked = () => !IS_GAS && Boolean(readMeta());
+        const snapshot = () => {
+          state.movies.forEach(m => { m.id = m.id ? String(m.id) : uid(); });
+          return new Map(state.movies.map(m => [m.id, JSON.stringify(m)]));
+        };
+        const remember = () => { known = snapshot(); };
+        const pretty = code => code.replace(/(.{5})(?=.)/g, '$1-');
+        const parseCode = text => {
+          const c = String(text).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+          return c.length === 20 && [...c].every(ch => ALPHABET.includes(ch)) ? c : null;
+        };
+        const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => ALPHABET[b & 31]).join('');
+        const shareLink = code => `${location.origin}${location.pathname}#sync=${code}`;
+
+        const call = async (method, code, body) => {
+          const res = await fetch(API, {
+            method,
+            headers: { authorization: `Bearer ${code}`, 'content-type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw Object.assign(new Error(data.error || 'http'), { code: data.error, status: res.status });
+          return data;
+        };
+
+        // 保存の直前に呼ばれ、変わった記録に「未送信」の印を付ける
+        function noteChanges() {
+          const next = snapshot();
+          const meta = IS_GAS ? null : readMeta();
+          if (meta) {
+            let changed = false;
+            const mark = id => {
+              meta.dirty[id] = Math.max(Date.now(), (meta.times[id] || 0) + 1);
+              meta.times[id] = meta.dirty[id];
+              changed = true;
+            };
+            next.forEach((v, id) => { if (known.get(id) !== v) mark(id); });
+            known.forEach((_, id) => { if (!next.has(id)) mark(id); });
+            if (changed) {
+              writeMeta(meta);
+              schedule(700);
+            }
+          }
+          known = next;
+        }
+
+        const validMovie = m => m && typeof m.id === 'string' && typeof m.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.date);
+
+        // 受け取った変更を取り込む。未送信の変更がある記録は、この端末の内容を残す
+        function apply(rows, meta) {
+          const byId = new Map(state.movies.map(m => [String(m.id), m]));
+          let changed = false;
+          rows.forEach(row => {
+            if (meta.dirty[row.id]) {
+              meta.dirty[row.id] = Math.max(meta.dirty[row.id], row.t + 1);
+              return;
+            }
+            meta.times[row.id] = row.t;
+            if (row.x) {
+              if (byId.delete(row.id)) changed = true;
+              return;
+            }
+            let movie = null;
+            try { movie = JSON.parse(row.data); } catch (e) {}
+            if (!validMovie(movie) || movie.id !== row.id) return;
+            if (JSON.stringify(byId.get(row.id)) === row.data) return;
+            byId.set(row.id, movie);
+            changed = true;
+          });
+          if (changed) {
+            state.movies = Array.from(byId.values());
+            remember();
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedYear: state.selectedYear, movies: state.movies, watchlist: state.watchlist }));
+            } catch (e) {}
+          }
+          return changed;
+        }
+
+        async function exchange() {
+          let changed = false;
+          const stuck = new Set(); // 送れない記録。未送信のまま残して知らせる
+          for (let round = 0; round < 60; round++) {
+            const meta = readMeta();
+            if (!meta) return changed;
+            const sent = {};
+            const changes = [];
+            let size = 0;
+            for (const id of Object.keys(meta.dirty)) {
+              const data = known.get(id);
+              if (changes.length >= 200 || size > 300000) break;
+              if (data && data.length > 18000) stuck.add(id);
+              if (stuck.has(id)) continue;
+              sent[id] = meta.dirty[id];
+              size += data ? data.length : 0;
+              changes.push(data ? { id, t: sent[id], data } : { id, t: sent[id], x: 1 });
+            }
+            const res = await call('POST', meta.code, { since: meta.rev, changes });
+            const now = readMeta(); // 通信中に増えた変更を消さないよう読み直す
+            if (!now || now.code !== meta.code) return changed;
+            (res.rejected || []).forEach(id => stuck.add(id));
+            Object.keys(sent).forEach(id => { if (!stuck.has(id) && now.dirty[id] === sent[id]) delete now.dirty[id]; });
+            if (apply(res.changes, now)) changed = true;
+            now.rev = res.rev;
+            writeMeta(now);
+            const rest = Object.keys(now.dirty).filter(id => !stuck.has(id));
+            if (rest.length === 0) {
+              if (Object.keys(now.dirty).length) throw Object.assign(new Error('long'), { code: 'long' });
+              return changed;
+            }
+          }
+          return changed;
+        }
+
+        // 同時に2つ走らせない。別タブとも順番を守る
+        function run() {
+          if (!linked()) return Promise.resolve(false);
+          if (busy) return busy;
+          clearTimeout(timer);
+          setStatus('busy');
+          const job = async () => {
+            try {
+              const changed = navigator.locks ? await navigator.locks.request(KEY, exchange) : await exchange();
+              lastAt = Date.now();
+              setStatus('ok');
+              if (changed) renderAll();
+              return true;
+            } catch (err) {
+              if (err.code === 'not_found') {
+                writeMeta(null);
+                setStatus('ok');
+                showToast('共有データが削除されたため、共有を終えました。記録はこの端末に残っています', 'error');
+              } else {
+                setStatus(err.code === 'long' ? 'long' : err.code === 'full' ? 'full' : 'offline');
+              }
+              return false;
+            } finally {
+              busy = null;
+              const meta = readMeta();
+              if (meta && status === 'ok' && Object.keys(meta.dirty).length) schedule(300);
+            }
+          };
+          busy = job();
+          return busy;
+        }
+
+        function schedule(ms) {
+          clearTimeout(timer);
+          timer = setTimeout(() => busy ? schedule(300) : run(), ms);
+        }
+
+        const newMeta = code => ({ code, rev: 0, dirty: {}, times: {} });
+
+        // 今ある記録をすべて未送信にする。時刻を最小にして、共有側に同じ記録があれば共有側を残す
+        function markAll(meta) {
+          known.forEach((_, id) => { meta.dirty[id] = 1; });
+        }
+
+        async function create() {
+          const code = newCode();
+          await call('PUT', code);
+          remember();
+          const meta = newMeta(code);
+          markAll(meta);
+          writeMeta(meta);
+          return run();
+        }
+
+        async function join(code) {
+          const res = await call('POST', code, { since: 0, changes: [] });
+          // JSONなどで同じ作品が別番号で入っている場合、中身がまったく同じなら1つにまとめる
+          const body = m => JSON.stringify([m.title, m.date, Number(m.rating), m.genre, m.medium, m.format || '', String(m.price ?? ''), m.director || '', m.memo || '', Boolean(m.favorite), Boolean(m.rewatch)]);
+          const cloud = res.changes.filter(c => !c.x).map(c => JSON.parse(c.data));
+          const ids = new Set(cloud.map(m => m.id));
+          const same = new Set(cloud.map(body));
+          state.movies = state.movies.filter(m => ids.has(m.id) || !same.has(body(m)));
+          remember();
+          const meta = newMeta(code);
+          markAll(meta);
+          writeMeta(meta);
+          saveLocalPreview();
+          const ok = await run();
+          renderAll();
+          return ok;
+        }
+
+        /* ---- 画面 ---- */
+        function setStatus(next) {
+          status = next;
+          renderStatus();
+        }
+
+        function renderStatus() {
+          if (IS_GAS) return;
+          const meta = readMeta();
+          const failed = meta && !['ok', 'busy'].includes(status);
+          const tag = $('syncTag');
+          tag.textContent = !meta ? 'オフ' : failed ? '未同期' : '共有中';
+          tag.className = 'st-tag' + (!meta ? '' : failed ? ' err' : ' on');
+          $('dataMenuBtn').classList.toggle('alert', Boolean(failed));
+          $('syncOff').classList.toggle('hidden', Boolean(meta));
+          $('syncOn').classList.toggle('hidden', !meta);
+          if (!meta) return;
+          const box = $('syncStatus');
+          box.className = 'sync-st' + (failed ? ' err' : status === 'busy' ? ' wait' : '');
+          const waiting = Object.keys(meta.dirty).length;
+          const time = lastAt ? new Date(lastAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '';
+          box.lastElementChild.textContent = {
+            busy: '同期しています...',
+            ok: `共有中（${state.movies.length}件）${time ? ` 最終同期 ${time}` : ''}`,
+            offline: `つながりません。未送信 ${waiting}件は、つながったときに送ります`,
+            long: `送れない記録が ${waiting}件あります。メモが長すぎるときは短くしてください`,
+            full: '共有できる件数の上限に達しました'
+          }[status];
+          if ($('syncCode').textContent !== pretty(meta.code)) {
+            $('syncCode').textContent = pretty(meta.code);
+            $('syncQr').classList.add('hidden');
+          }
+        }
+
+        // QRコードの部品は、画面を開いたときだけ読み込む
+        async function drawQr() {
+          const meta = readMeta();
+          if (!meta || !$('syncQr').classList.contains('hidden')) return;
+          if (typeof qrcode === 'undefined') {
+            await new Promise((resolve, reject) => {
+              const el = document.createElement('script');
+              el.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+              el.integrity = 'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
+              el.crossOrigin = 'anonymous';
+              el.onload = resolve;
+              el.onerror = reject;
+              document.head.appendChild(el);
+            });
+          }
+          const qr = qrcode(0, 'M');
+          qr.addData(shareLink(meta.code));
+          qr.make();
+          $('syncQr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          $('syncQr').classList.remove('hidden');
+        }
+
+        function open(code) {
+          if ($('syncModal').classList.contains('hidden')) lastFocus = document.activeElement;
+          $('syncModal').classList.remove('hidden');
+          renderStatus();
+          $('syncCodeInput').value = code ? pretty(code) : '';
+          (code && !linked() ? $('syncJoinForm').querySelector('button') : $('closeSyncBtn')).focus();
+          drawQr().catch(() => {});
+        }
+
+        function close() {
+          $('syncModal').classList.add('hidden');
+          restoreFocus();
+        }
+
+        const explain = err => ({
+          not_found: 'このコードの共有データが見つかりません',
+          busy: '今日は新しい共有を作れません。明日もう一度お試しください'
+        }[err.code] || 'つながりませんでした。通信状態を確認してください');
+
+        async function copy(text, label) {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(`${label}をコピーしました`);
+          } catch (e) {
+            showToast('コピーできませんでした。コードを長押しして選んでください', 'error');
+          }
+        }
+
+        async function act(button, job) {
+          button.disabled = true;
+          try {
+            await job();
+          } catch (err) {
+            showToast(explain(err), 'error');
+          } finally {
+            button.disabled = false;
+            renderStatus();
+          }
+        }
+
+        function start() {
+          $('syncMenuBtn').classList.toggle('hidden', Boolean(IS_GAS));
+          $('syncMenuHr').classList.toggle('hidden', Boolean(IS_GAS));
+          if (IS_GAS) return;
+          renderStatus();
+          $('syncMenuBtn').addEventListener('click', () => open());
+          $('closeSyncBtn').addEventListener('click', close);
+          $('syncModal').addEventListener('click', e => { if (e.target.id === 'syncModal') close(); });
+          $('syncStartBtn').addEventListener('click', e => act(e.currentTarget, async () => {
+            await create();
+            showToast('共有を始めました');
+            drawQr().catch(() => {});
+          }));
+          $('syncJoinForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = parseCode($('syncCodeInput').value);
+            if (!code) {
+              showToast('同期コードは20文字です。もう一度確認してください', 'error');
+              return;
+            }
+            act(e.currentTarget.querySelector('button'), async () => {
+              await join(code);
+              showToast(`つながりました（${state.movies.length}件）`);
+              drawQr().catch(() => {});
+            });
+          });
+          $('syncNowBtn').addEventListener('click', e => act(e.currentTarget, async () => {
+            if (await run()) showToast('同期しました');
+          }));
+          $('syncCopyCodeBtn').addEventListener('click', () => copy(pretty(readMeta().code), '同期コード'));
+          $('syncCopyLinkBtn').addEventListener('click', () => copy(shareLink(readMeta().code), 'リンク'));
+          $('syncLeaveBtn').addEventListener('click', () => {
+            const meta = readMeta();
+            const waiting = meta ? Object.keys(meta.dirty).length : 0;
+            openConfirm('この端末だけ外す', `この端末の共有をやめます。記録はこの端末に残ります。${waiting ? `未送信の ${waiting}件は、ほかの端末に届きません。` : ''}もう一度つなぐには同期コードが必要です。`, '外す', () => {
+              writeMeta(null);
+              setStatus('ok');
+              showToast('この端末の共有をやめました');
+            });
+          });
+          $('syncDeleteBtn').addEventListener('click', () => {
+            openConfirm('共有データの削除', 'インターネット上の記録を消し、全端末の共有を終えます。元に戻せません。各端末の中の記録は残ります。', '削除する', async () => {
+              try {
+                await call('DELETE', readMeta().code);
+                writeMeta(null);
+                setStatus('ok');
+                showToast('共有データを削除しました');
+              } catch (err) {
+                showToast(explain(err), 'error');
+              }
+            });
+          });
+
+          // 別タブの保存に追いつく
+          addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+              const year = state.selectedYear;
+              loadLocalPreview();
+              state.selectedYear = year;
+              remember();
+              renderAll();
+            }
+            if (e.key === KEY) renderStatus();
+          });
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+          addEventListener('online', () => run());
+          setInterval(() => { if (!document.hidden) run(); }, 60000);
+
+          const readHash = () => {
+            const m = location.hash.match(/^#sync=(.+)$/);
+            if (!m) return;
+            history.replaceState(null, '', location.pathname + location.search); // 画面や履歴にコードを残さない
+            const code = parseCode(m[1]);
+            const meta = readMeta();
+            if (!code || (meta && meta.code === code)) return;
+            if (meta) showToast('この端末は別のコードで共有中です。先に「この端末だけ外す」を行ってください', 'error');
+            open(code);
+          };
+          addEventListener('hashchange', readHash);
+          readHash();
+          run();
+        }
+
+        return { noteChanges, remember, linked, run, start, close };
+      })();
+
       const Api = {
         async fetchAll() {
           if (!IS_GAS) {
             loadLocalPreview();
+            Sync.remember();
             return { movies: state.movies, watchlist: state.watchlist };
           }
           setSyncing(true, 'スプレッドシートから読み込み中...');
@@ -1897,6 +2331,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             const data = await Api.fetchAll();
             state.movies = data.movies;
             state.watchlist = data.watchlist;
+            if (Sync.linked() && !(await Sync.run())) throw new Error('sync');
             renderAll();
             showToast('最新データに更新しました');
           } catch (err) {
@@ -1928,11 +2363,20 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             try {
               const parsed = JSON.parse(String(reader.result));
               if (!Array.isArray(parsed.movies)) throw new Error('invalid');
-              const data = await Api.bulkReplace(parsed.movies, Array.isArray(parsed.watchlist) ? parsed.watchlist : state.watchlist);
-              state.movies = data.movies;
-              state.watchlist = data.watchlist;
-              renderAll();
-              showToast(`${state.movies.length}件を復元しました`);
+              parsed.movies.forEach(m => { if (!m.id) m.id = uid(); });
+              const restore = async () => {
+                try {
+                  const data = await Api.bulkReplace(parsed.movies, Array.isArray(parsed.watchlist) ? parsed.watchlist : state.watchlist);
+                  state.movies = data.movies;
+                  state.watchlist = data.watchlist;
+                  renderAll();
+                  showToast(`${state.movies.length}件を復元しました`);
+                } catch (err) {
+                  showToast('復元に失敗しました', 'error');
+                }
+              };
+              if (state.movies.length === 0) await restore();
+              else openConfirm('JSONから復元', `今の記録 ${state.movies.length}件を、ファイルの ${parsed.movies.length}件に置き換えます。${Sync.linked() ? '共有中のほかの端末も置き換わります。' : ''}`, '置き換える', restore);
             } catch (err) {
               showToast('JSONの読み込みに失敗しました', 'error');
             }
@@ -1945,7 +2389,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
           dataMenuDropdown.classList.add('hidden');
           openConfirm(
             'データの初期化',
-            'すべての記録を削除します（以前の「観たいリスト」の保存データも消えます）。必要に応じて先にJSON保存を行ってください。',
+            `すべての記録を削除します（以前の「観たいリスト」の保存データも消えます）。${Sync.linked() ? '共有中のほかの端末からも消えます。' : ''}必要に応じて先にJSON保存を行ってください。`,
             '初期化する',
             async () => {
               try {
@@ -2144,10 +2588,11 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         });
 
         document.addEventListener('keydown', (e) => {
-          const modal = ['confirmModal', 'movieModal'].map(id => document.getElementById(id)).find(m => !m.classList.contains('hidden'));
+          const modal = ['confirmModal', 'syncModal', 'movieModal'].map(id => document.getElementById(id)).find(m => !m.classList.contains('hidden'));
           if (e.key === 'Escape') {
             if (modal) {
               if (modal.id === 'confirmModal') closeConfirm();
+              else if (modal.id === 'syncModal') Sync.close();
               else closeMovieModal();
             } else if (!dataMenuDropdown.classList.contains('hidden')) {
               dataMenuDropdown.classList.add('hidden');
@@ -2179,6 +2624,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         }
         renderAll();
         playCurtain();
+        Sync.start();
       }
 
       init();
