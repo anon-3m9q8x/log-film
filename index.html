@@ -648,7 +648,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
       </div>
       <div id="syncOn" class="sync hidden">
         <div id="syncStatus" class="sync-st" role="status"><i></i><span></span></div>
-        <div class="box"><h3>ほかの端末をつなぐ</h3><p class="note">スマホのカメラで読み取るか、コードを「端末間で共有」に入力します。</p>
+        <div id="syncShare" class="box"><h3>ほかの端末をつなぐ</h3><p class="note">スマホのカメラで読み取るか、コードを「端末間で共有」に入力します。</p>
           <div id="syncQr" class="qr hidden"></div><div id="syncCode" class="codebox"></div>
           <div class="line"><button id="syncCopyCodeBtn" type="button" class="btn btn-plain" style="flex:1"><i data-lucide="copy"></i>コード</button><button id="syncCopyLinkBtn" type="button" class="btn btn-plain" style="flex:1"><i data-lucide="link"></i>リンク</button></div>
           <p class="note">コードを知っている人は記録を見たり変えたりできます。人に見せないでください。</p></div>
@@ -1037,6 +1037,8 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
           $('syncOff').classList.toggle('hidden', Boolean(meta));
           $('syncOn').classList.toggle('hidden', !meta);
           if (!meta) return;
+          // 最初の保存が終わるまでコードを見せない（途中でつなぐと記録が重複するため）
+          $('syncShare').classList.toggle('hidden', !meta.rev && Object.keys(meta.dirty).length > 0);
           const box = $('syncStatus');
           box.className = 'sync-st' + (failed ? ' err' : status === 'busy' ? ' wait' : '');
           const waiting = Object.keys(meta.dirty).length;
