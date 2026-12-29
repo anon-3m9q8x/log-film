@@ -254,6 +254,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
 .stars:focus-within{outline:3px solid var(--mustard);border-radius:8px}
 #formRatingDisplay{font-family:var(--disp);font-size:24px;color:var(--red);white-space:nowrap}
 .check{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border-radius:9px;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font-size:14px;font-weight:700}
+.checks{display:flex;gap:10px;flex-wrap:wrap}
 .check input{width:18px;height:18px;accent-color:var(--red)}
 .check:has(:checked){background:#fbe4c0;box-shadow:inset 0 0 0 2px var(--red)}
 .dlg-f{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;margin:0 -24px;padding:14px 24px;background:var(--paper);border-top:2px dashed var(--line)}
@@ -321,7 +322,14 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
   body:not([data-view=board]) .kpis{display:none}
   body:not([data-view=board]) .scr-main{grid-row:1}
   .st:nth-child(2) .v{font-size:28px}
-  .form>div:nth-of-type(2),.form>div:nth-of-type(3){grid-column:1/-1}
+  .form>div:nth-of-type(3){grid-column:1/-1}
+  /* 鑑賞日の右隣にお気に入り・再鑑賞を並べる。幅が狭いのでチェック欄は隠し、色で選択を示す */
+  .form>div:nth-of-type(-n+2){order:-2}
+  .form>.checks{order:-1;grid-column:auto;align-self:end;flex-wrap:nowrap;gap:6px}
+  .checks .check{position:relative;flex:1 1 auto;justify-content:center;padding:0 4px;font-size:13px;white-space:nowrap}
+  .checks .check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .checks .check:has(:checked){background:var(--red);color:#fff}
+  .checks .check:has(:focus-visible){outline:3px solid var(--mustard);outline-offset:2px}
   .view{padding-top:22px}.panel{padding:18px}
   .board-head{margin-bottom:20px}.legend{gap:4px 12px;font-size:12px;padding:7px 12px}
   .seat{height:84px;padding:7px 6px 17px;border-radius:14px 14px 7px 7px}.seat .t{font-size:11px;line-height:1.28}.seat .n{font-size:10.5px}.seat .n .h{display:none}
@@ -634,7 +642,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         <div><label class="l" for="formPrice">鑑賞料金（円）</label><input id="formPrice" class="field" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 2200"></div>
         <div class="w"><label class="l" for="formDirector">監督（任意）</label><input id="formDirector" class="field" type="text" placeholder="監督名"></div>
         <div class="w"><label class="l" for="formMemo">メモ・感想</label><textarea id="formMemo" class="field" rows="3" placeholder="印象に残った点など"></textarea></div>
-        <div class="w" style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="formFavorite" type="checkbox">お気に入り</label><label class="check"><input id="formRewatch" type="checkbox">再鑑賞</label></div>
+        <div class="w checks"><label class="check"><input id="formFavorite" type="checkbox">お気に入り</label><label class="check"><input id="formRewatch" type="checkbox">再鑑賞</label></div>
         <div class="w dlg-f"><button id="deleteMovieInModalBtn" type="button" class="btn btn-warn hidden">削除する</button><button id="cancelMovieModalBtn" type="button" class="btn btn-plain">キャンセル</button><button type="submit" class="btn btn-red">保存</button></div>
       </form>
     </div>
