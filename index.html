@@ -22,7 +22,7 @@
   --disp:"Limelight","Dela Gothic One",serif; --head:"Dela Gothic One","Zen Kaku Gothic New",sans-serif; --body:"Zen Kaku Gothic New",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-body.lock{overflow:hidden}
+body.lock,body:has(.veil:not(.hidden)){overflow:hidden}
 html{scrollbar-gutter:stable;background:var(--plum-d);scroll-padding-top:90px}
 body{font-family:var(--body);font-weight:500;color:var(--ink);line-height:1.6;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -44,6 +44,9 @@ svg.lucide{width:1.05em;height:1.05em;flex:none}
 .btn-warn:hover{background:#fbe4dc}
 .field{width:100%;min-height:44px;padding:0 12px;border:1.5px solid #bfa67a;border-radius:9px;background:#fff;font-size:16px}
 textarea.field{padding:10px 12px;resize:vertical}
+/* iOSの標準の日付欄は box-sizing を無視して枠からはみ出すため、標準の外観を外す */
+input[type=date].field{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+input[type=date].field::-webkit-date-and-time-value{text-align:left}
 .field::placeholder{color:#83705f;opacity:1}
 .field:focus{outline:3px solid var(--mustard);outline-offset:0;border-color:var(--ink);box-shadow:none}
 
@@ -235,7 +238,7 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
 
 /* ---- modal / overlay / toast ---- */
 .veil{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:#280f1bcc}
-.dlg{width:100%;max-width:580px;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--paper);border-radius:14px;box-shadow:0 0 0 4px var(--mustard),0 24px 60px #0008}
+.dlg{width:100%;max-width:580px;max-height:92vh;max-height:92dvh;overflow:hidden auto;overscroll-behavior:none;touch-action:pan-y pinch-zoom;background:var(--paper);border-radius:14px;box-shadow:0 0 0 4px var(--mustard),0 24px 60px #0008}
 .dlg-h{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;padding:10px 12px 10px 24px}
 .dlg-h h2{font-size:20px}
 .dlg-h button{width:44px;height:44px;display:grid;place-items:center;border-radius:9px;font-size:20px}
@@ -1920,10 +1923,11 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
       // 閉じた緞帳を中央から開く。最初に開いたときと、ロビーの扉から入ったときだけ
       let introTimer = 0;
 
-      // 開演中は画面のスクロールを止める（入力画面の中は動かせる）
+      // 開演中は画面のスクロールを止める。入力画面の外側をなぞっても背景は動かさない
       const lockScroll = on => document.body.classList.toggle('lock', on);
       document.addEventListener('touchmove', (e) => {
-        if (document.body.classList.contains('lock') && !e.target.closest('.veil')) e.preventDefault();
+        if (e.target.closest('.dlg')) return;
+        if (document.body.classList.contains('lock') || e.target.closest('.veil')) e.preventDefault();
       }, { passive: false });
 
       // 幕を開いた状態にそろえ、座席をすぐ出す（幕を動かさないとき用）
