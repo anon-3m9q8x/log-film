@@ -412,6 +412,16 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
 .bars .tr{height:14px;border-radius:0;background:repeating-linear-gradient(90deg,#f0e0bb 0 14px,#fffaf0 14px 17px)}
 .bars .tr i{border-radius:0;background:repeating-linear-gradient(90deg,var(--teal) 0 14px,#fffaf0 14px 17px)}
 .bars .tr i.pr{background:repeating-linear-gradient(90deg,var(--red) 0 14px,#fffaf0 14px 17px)}
+.yoy{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:20px;text-align:center}
+.yoy .pair{display:flex;justify-content:center;align-items:flex-end;gap:4px;--bar:155px;height:180px;border-bottom:3px solid var(--line)}
+.yoy .pair span{flex:0 1 26px;min-width:0;font-size:13px;font-weight:700;line-height:1.5}
+.yoy .pair i{display:block;height:calc(var(--h)*var(--bar));border-radius:4px 4px 0 0;background:var(--teal)}
+.yoy .pair .pv{color:var(--ink2)}.yoy .pair .pv i{background:#b89a5e}
+.yoy .mo{display:block;font-size:13px;font-weight:700;padding-top:8px}
+.yoy .df{display:block;font-weight:900;font-size:16px;line-height:1.6;color:var(--ink2)}
+.yoy .up{color:var(--teal)}.yoy .down{color:var(--red)}
+.yoy .now{background:#f0e0bb;border-radius:8px}
+@media(max-width:640px){.yoy{gap:3px}.yoy .pair{gap:1px;--bar:128px;height:150px}.yoy .pair span,.yoy .mo{font-size:11px}.yoy .df{font-size:13px}}
 @media(max-width:1000px){.stats>.c5w,.stats>.c7w{grid-column:1/-1}}
 @media(max-width:640px){
   .curtain{--end:calc(8px + (1 - var(--p,0))*22px)}
@@ -599,6 +609,10 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
         <div class="panel st"><div class="k">最多ジャンル</div><div id="statTopGenre" class="v">—</div><div id="statRewatchRatio" class="s"></div></div>
       </div>
       <div id="statsEmpty" class="panel none st-none hidden"></div>
+      <div id="yoyPanel" class="panel" style="margin-top:18px">
+        <div class="race-h"><div><h3>昨年の同じ月との比較</h3><p id="yoySub" class="sub"></p></div>
+          <div id="yoyKey" class="key"></div></div>
+        <div id="yoyChart" class="yoy"></div></div>
       <div id="statsCharts" class="stats" style="margin-top:18px">
         <div class="panel dark p-race c7 c7w"><div class="race-h"><div><h3>100本までの歩み</h3><p class="sub">累計本数と、年間100本ペースの比較</p></div><b id="raceTotal"></b></div>
           <div class="cv"><canvas id="raceChartCanvas" role="img" aria-label="累計鑑賞本数の折れ線グラフ"></canvas></div>
@@ -1775,6 +1789,8 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
           }
         });
 
+        drawYearOverYear(monthlyCounts);
+
         const emptyBox = document.getElementById('statsEmpty');
         emptyBox.classList.toggle('hidden', count > 0);
         document.getElementById('statsCharts').classList.toggle('hidden', count === 0);
@@ -1912,6 +1928,39 @@ footer{position:relative;background:var(--teal-d);color:var(--cream);overflow:hi
             ${named ? `<text x="${n.x}" y="${n.y + n.r * 0.52}" font-size="${fs}" fill="${fg}">${escapeHtml(n.name)}</text>` : ''}</g>`;
         }).join('');
         document.getElementById('genreList').innerHTML = nodes.map(n => `<li><i style="background:${color(n.name)[0]}"></i>${escapeHtml(n.name)} ${n.value}</li>`).join('');
+      }
+
+      // 昨年の同じ月と並べる。まだ来ていない月は差を出さない
+      function drawYearOverYear(monthlyCounts) {
+        const year = state.selectedYear;
+        const prev = Array(12).fill(0);
+        getYearMovies(year - 1).forEach(m => { prev[Number(m.date.slice(5, 7)) - 1]++; });
+        const hasPrev = prev.some(Boolean);
+        document.getElementById('yoyPanel').classList.toggle('hidden', !hasPrev && !monthlyCounts.some(Boolean));
+        document.getElementById('yoyKey').classList.toggle('hidden', !hasPrev);
+        document.getElementById('yoyChart').classList.toggle('hidden', !hasPrev);
+        const sub = document.getElementById('yoySub');
+        if (!hasPrev) {
+          sub.textContent = `${year - 1}年の記録がないため、比較できません`;
+          return;
+        }
+        const now = new Date();
+        const nowMonth = year === now.getFullYear() ? now.getMonth() : -1;
+        const lastMonth = year < now.getFullYear() ? 11 : nowMonth;
+        const signed = d => d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
+        const total = a => a.reduce((t, v) => t + v, 0);
+        const [a, b] = nowMonth >= 0 ? [monthlyCounts[nowMonth], prev[nowMonth]] : [total(monthlyCounts), total(prev)];
+        sub.textContent = year > now.getFullYear() ? `${year}年はこれからです`
+          : `${nowMonth >= 0 ? `今月（${nowMonth + 1}月）はここまで` : '年間'} ${a}本、昨年${nowMonth >= 0 ? `の${nowMonth + 1}月` : ''}は ${b}本（${signed(a - b)}）`;
+        document.getElementById('yoyKey').innerHTML = `<span><i style="background:#b89a5e"></i>${year - 1}年</span><span><i style="background:var(--teal)"></i>${year}年</span>`;
+        const max = Math.max(...prev, ...monthlyCounts);
+        const bar = (n, cls) => `<span class="${cls}">${n || ''}<i style="--h:${n / max}"></i></span>`;
+        document.getElementById('yoyChart').innerHTML = monthlyCounts.map((n, i) => {
+          const shown = i <= lastMonth || n > 0;
+          const d = n - prev[i];
+          return `<div class="${i === nowMonth ? 'now' : ''}" role="img" aria-label="${i + 1}月 ${year - 1}年 ${prev[i]}本、${year}年 ${n}本${shown ? `、差 ${signed(d)}本` : ''}">
+            <div class="pair">${bar(prev[i], 'pv')}${bar(n, '')}</div><span class="mo">${i + 1}月</span><span class="df ${!shown ? '' : d > 0 ? 'up' : d < 0 ? 'down' : ''}">${shown ? signed(d) : '–'}</span></div>`;
+        }).join('');
       }
 
       // 1本 = 半券1枚。月ごとに積み上げる
